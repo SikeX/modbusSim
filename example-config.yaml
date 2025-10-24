@@ -1,0 +1,138 @@
+version: "1.0"
+servers:
+  - name: "示例温度传感器模拟"
+    protocol: tcp
+    slave_id: 1
+    tcp:
+      address: "0.0.0.0"
+      port: 5020
+    registers:
+      # 正弦波温度模拟 (Input Register 0)
+      - block:
+          type: 2  # InputRegister
+          start: 0
+          count: 1
+        generator:
+          kind: sine
+          update_interval: 100ms
+          sine:
+            amplitude: 500
+            frequency: 0.05
+            phase: 0
+            offset: 2500
+            noise_type: gaussian
+            noise_amount: 30
+
+      # 随机压力值 (Input Register 1)
+      - block:
+          type: 2  # InputRegister
+          start: 1
+          count: 1
+        generator:
+          kind: uniform_random
+          update_interval: 200ms
+          uniform_random:
+            min: 1000
+            max: 2000
+
+      # 带尖峰的流量值 (Input Register 2)
+      - block:
+          type: 2  # InputRegister
+          start: 2
+          count: 1
+        generator:
+          kind: spike
+          update_interval: 100ms
+          spike:
+            base_min: 100
+            base_max: 200
+            spike_probability: 0.05
+            spike_amplitude: 500
+            spike_duration: 5
+
+      # 斜坡计数器 (Holding Register 0)
+      - block:
+          type: 3  # HoldingRegister
+          start: 0
+          count: 1
+        generator:
+          kind: ramp
+          update_interval: 50ms
+          ramp:
+            start_value: 0
+            end_value: 1000
+            step: 10
+            mode: reverse
+
+      # 随机游走湿度 (Holding Register 1)
+      - block:
+          type: 3  # HoldingRegister
+          start: 1
+          count: 1
+        generator:
+          kind: random_walk
+          update_interval: 150ms
+          random_walk:
+            start_value: 5000
+            step_min: 1
+            step_max: 50
+            min: 3000
+            max: 7000
+            mode: bounce
+
+      # 运行状态指示 (Discrete Input 0)
+      - block:
+          type: 1  # DiscreteInput
+          start: 0
+          count: 1
+        generator:
+          kind: boolean_static
+          update_interval: 1s
+          boolean_static:
+            value: true
+
+      # 报警状态 (Discrete Input 1)
+      - block:
+          type: 1  # DiscreteInput
+          start: 1
+          count: 1
+        generator:
+          kind: boolean_random
+          update_interval: 500ms
+          boolean_random:
+            probability: 0.1
+
+      # 周期性心跳 (Coil 0)
+      - block:
+          type: 0  # Coil
+          start: 0
+          count: 1
+        generator:
+          kind: boolean_periodic
+          update_interval: 100ms
+          boolean_periodic:
+            period: 2s
+
+      # PWM 脉冲输出 (Coil 1)
+      - block:
+          type: 0  # Coil
+          start: 1
+          count: 1
+        generator:
+          kind: boolean_pulse
+          update_interval: 50ms
+          boolean_pulse:
+            duty_cycle: 0.3
+            period: 1s
+
+      # 静态值 (Holding Register 100-104)
+      - block:
+          type: 3  # HoldingRegister
+          start: 100
+          count: 5
+        generator:
+          kind: static
+          update_interval: 1s
+          static:
+            value: 12345
+            values: [11111, 22222, 33333, 44444, 55555]
